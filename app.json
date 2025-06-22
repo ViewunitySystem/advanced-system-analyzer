@@ -1,0 +1,33 @@
+{
+  "name": "Advanced System Analyzer",
+  "description": "A sophisticated, one-click system maintenance and analysis tool with comprehensive system recognition and real-time monitoring capabilities.",
+  "repository": "https://github.com/yourusername/advanced-system-analyzer",
+  "logo": "https://img.shields.io/badge/Advanced%20System%20Analyzer-1.0.0-blue",
+  "keywords": ["python", "flask", "system-monitoring", "analysis", "maintenance"],
+  "website": "https://advanced-system-analyzer.herokuapp.com",
+  "env": {
+    "FLASK_ENV": {
+      "description": "Flask environment",
+      "value": "production"
+    },
+    "SECRET_KEY": {
+      "description": "Secret key for Flask",
+      "generator": "secret"
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  },
+  "addons": [
+    "heroku-redis:hobby-dev"
+  ],
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ],
+  "stack": "heroku-22"
+} 

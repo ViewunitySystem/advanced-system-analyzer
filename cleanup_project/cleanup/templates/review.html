@@ -1,0 +1,21 @@
+
+<!DOCTYPE html>
+<html>
+<head><title>Review Unused Files</title></head>
+<body>
+    <h1>Unused HTML Files</h1>
+    {% if unused %}
+        <ul>
+        {% for file in unused %}
+            <li>{{ file }}</li>
+        {% endfor %}
+        </ul>
+        <form method="POST" action="/delete">
+            <button type="submit">Delete Unused Files</button>
+        </form>
+    {% else %}
+        <p>No unused files found.</p>
+    {% endif %}
+    <a href="/">Back</a>
+</body>
+</html>
