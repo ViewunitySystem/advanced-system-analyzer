@@ -358,8 +358,8 @@ class AdvancedSystemAnalyzer:
             
             return CPUInfo(
                 name=cpu_info.get('brand_raw', 'Unknown CPU'),
-                cores=psutil.cpu_count(logical=False),
-                threads=psutil.cpu_count(logical=True),
+                cores=psutil.cpu_count(logical=False) or 1,
+                threads=psutil.cpu_count(logical=True) or 1,
                 frequency=frequency,
                 usage_percent=cpu_percent,
                 temperature=temperature,

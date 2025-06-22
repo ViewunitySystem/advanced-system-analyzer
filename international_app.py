@@ -41,7 +41,9 @@ is_analysis_running = False
 def get_client_ip():
     """Get client IP address safely"""
     if request.headers.get('X-Forwarded-For'):
-        return request.headers.get('X-Forwarded-For').split(',')[0].strip()
+        forwarded_for = request.headers.get('X-Forwarded-For')
+        if forwarded_for:
+            return forwarded_for.split(',')[0].strip()
     return request.remote_addr
 
 def get_user_agent():
