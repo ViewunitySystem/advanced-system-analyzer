@@ -235,4 +235,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Made with ❤️ by the Advanced System Analyzer Team**
 
-*For support, call: +31 61 380 3782 or email: TEL1.NL* 
+*For support, call: +31 61 380 3782 or email: TEL1.NL* # advanced-system-analyzer
