@@ -11,6 +11,7 @@ import time
 import secrets
 import hashlib
 from datetime import datetime
+from typing import Any
 from flask import Flask, render_template, jsonify, request, send_file, session, g
 from flask_socketio import SocketIO, emit
 from system_analyzer import AdvancedSystemAnalyzer
@@ -49,6 +50,16 @@ def get_client_ip():
 def get_user_agent():
     """Get user agent safely"""
     return request.headers.get('User-Agent', 'Unknown')
+
+def serialize_analysis_results(data: Any) -> Any:
+    """Convert analysis results into JSON-serializable structures"""
+    if hasattr(data, 'to_dict'):
+        return data.to_dict()
+    if isinstance(data, list):
+        return [serialize_analysis_results(item) for item in data]
+    if isinstance(data, dict):
+        return {key: serialize_analysis_results(value) for key, value in data.items()}
+    return data
 
 def detect_language():
     """Detect user's preferred language"""
@@ -349,16 +360,17 @@ def download_report():
             return jsonify({'error': g.i18n.get_text('no_results_available', g.language)}), 404
         
         # Generate report
+        serializable_results = serialize_analysis_results(analysis_results)
         report_data = {
             'timestamp': datetime.now().isoformat(),
-            'results': analysis_results,
+            'results': serializable_results,
             'language': g.language
         }
         
         # Create temporary report file
         report_file = f"report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
         with open(report_file, 'w', encoding='utf-8') as f:
-            json.dump(report_data, f, ensure_ascii=False, indent=2, default=str)
+            json.dump(report_data, f, ensure_ascii=False, indent=2)
         
         return send_file(report_file, as_attachment=True, download_name=report_file)
         
