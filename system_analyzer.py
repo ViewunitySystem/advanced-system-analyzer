@@ -498,37 +498,41 @@ class AdvancedSystemAnalyzer:
         try:
             issues = []
             
-            # Check CPU usage
-            if self.cpu_info and self.cpu_info.usage_percent > 90:
-                issues.append({
-                    'type': 'cpu_high_usage',
-                    'severity': 'warning',
-                    'message': f'CPU usage is high: {self.cpu_info.usage_percent:.1f}%',
-                    'recommendation': 'Consider closing unnecessary applications'
-                })
-            elif self.cpu_info and self.cpu_info.usage_percent > 95:
-                issues.append({
-                    'type': 'cpu_critical_usage',
-                    'severity': 'critical',
-                    'message': f'CPU usage is critical: {self.cpu_info.usage_percent:.1f}%',
-                    'recommendation': 'Immediate action required - close applications or restart system'
-                })
+            # Check CPU usage with correct severity ordering
+            if self.cpu_info:
+                cpu_usage = self.cpu_info.usage_percent or 0
+                if cpu_usage > 95:
+                    issues.append({
+                        'type': 'cpu_critical_usage',
+                        'severity': 'critical',
+                        'message': f'CPU usage is critical: {cpu_usage:.1f}%',
+                        'recommendation': 'Immediate action required - close applications or restart system'
+                    })
+                elif cpu_usage > 90:
+                    issues.append({
+                        'type': 'cpu_high_usage',
+                        'severity': 'warning',
+                        'message': f'CPU usage is high: {cpu_usage:.1f}%',
+                        'recommendation': 'Consider closing unnecessary applications'
+                    })
             
-            # Check memory usage
-            if self.memory_info and self.memory_info.usage_percent > 85:
-                issues.append({
-                    'type': 'memory_high_usage',
-                    'severity': 'warning',
-                    'message': f'Memory usage is high: {self.memory_info.usage_percent:.1f}%',
-                    'recommendation': 'Consider closing applications or adding more RAM'
-                })
-            elif self.memory_info and self.memory_info.usage_percent > 95:
-                issues.append({
-                    'type': 'memory_critical_usage',
-                    'severity': 'critical',
-                    'message': f'Memory usage is critical: {self.memory_info.usage_percent:.1f}%',
-                    'recommendation': 'System may become unresponsive - restart recommended'
-                })
+            # Check memory usage with correct severity ordering
+            if self.memory_info:
+                mem_usage = self.memory_info.usage_percent or 0
+                if mem_usage > 95:
+                    issues.append({
+                        'type': 'memory_critical_usage',
+                        'severity': 'critical',
+                        'message': f'Memory usage is critical: {mem_usage:.1f}%',
+                        'recommendation': 'System may become unresponsive - restart recommended'
+                    })
+                elif mem_usage > 85:
+                    issues.append({
+                        'type': 'memory_high_usage',
+                        'severity': 'warning',
+                        'message': f'Memory usage is high: {mem_usage:.1f}%',
+                        'recommendation': 'Consider closing applications or adding more RAM'
+                    })
             
             # Check disk usage
             for disk in self.disk_info:
@@ -596,7 +600,8 @@ class AdvancedSystemAnalyzer:
                 'cache_cleared': 0,
                 'logs_cleaned': 0,
                 'temp_files_removed': 0,
-                'errors': []
+                'errors': [],
+                'operations': []
             }
             
             # Clean temporary files
@@ -611,6 +616,7 @@ class AdvancedSystemAnalyzer:
             for temp_dir in temp_dirs:
                 if os.path.exists(temp_dir):
                     try:
+                        removed_in_dir = 0
                         # Security: Only remove files older than 7 days
                         cutoff_time = time.time() - (7 * 24 * 60 * 60)
                         
@@ -623,8 +629,14 @@ class AdvancedSystemAnalyzer:
                                         os.remove(file_path)
                                         cleanup_report['space_freed'] += file_size
                                         cleanup_report['temp_files_removed'] += 1
+                                        cleanup_report['files_removed'] += 1
+                                        removed_in_dir += 1
                                 except (OSError, PermissionError):
                                     continue
+                        if removed_in_dir:
+                            cleanup_report['operations'].append(
+                                f"Removed {removed_in_dir} stale temp files from {temp_dir}"
+                            )
                     except Exception as e:
                         cleanup_report['errors'].append(f"Error cleaning {temp_dir}: {e}")
             
@@ -636,6 +648,7 @@ class AdvancedSystemAnalyzer:
                         result = subprocess.run(['apt-get', 'clean'], capture_output=True, text=True)
                         if result.returncode == 0:
                             cleanup_report['cache_cleared'] += 1
+                            cleanup_report['operations'].append('Cleaned apt cache')
                 except Exception as e:
                     cleanup_report['errors'].append(f"Error cleaning apt cache: {e}")
             
@@ -645,6 +658,7 @@ class AdvancedSystemAnalyzer:
                     result = subprocess.run(['brew', 'cleanup'], capture_output=True, text=True)
                     if result.returncode == 0:
                         cleanup_report['cache_cleared'] += 1
+                        cleanup_report['operations'].append('Cleaned Homebrew cache')
                 except Exception as e:
                     cleanup_report['errors'].append(f"Error cleaning Homebrew cache: {e}")
             
@@ -654,6 +668,7 @@ class AdvancedSystemAnalyzer:
                     result = subprocess.run(['cleanmgr', '/sagerun:1'], capture_output=True, text=True)
                     if result.returncode == 0:
                         cleanup_report['cache_cleared'] += 1
+                        cleanup_report['operations'].append('Ran Windows Disk Cleanup (cleanmgr)')
                 except Exception as e:
                     cleanup_report['errors'].append(f"Error running Windows cleanup: {e}")
             
@@ -672,7 +687,8 @@ class AdvancedSystemAnalyzer:
                 'cache_cleared': 0,
                 'logs_cleaned': 0,
                 'temp_files_removed': 0,
-                'errors': [str(e)]
+                'errors': [str(e)],
+                'operations': []
             }
     
     def generate_performance_report(self) -> Dict[str, Any]:

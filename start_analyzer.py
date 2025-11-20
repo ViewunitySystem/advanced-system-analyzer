@@ -160,19 +160,22 @@ def run_system_cleanup():
         analyzer = AdvancedSystemAnalyzer()
         cleanup_report = analyzer.perform_system_cleanup()
         
+        operations = cleanup_report.get('operations', [])
+        errors = cleanup_report.get('errors', [])
+        
         print("✅ Cleanup completed!")
         print(f"📊 Space freed: {cleanup_report['space_freed'] / (1024**2):.2f} MB")
-        print(f"🔧 Operations performed: {len(cleanup_report['operations'])}")
-        print(f"❌ Errors encountered: {len(cleanup_report['errors'])}")
+        print(f"🔧 Operations performed: {len(operations)}")
+        print(f"❌ Errors encountered: {len(errors)}")
         
-        if cleanup_report['operations']:
+        if operations:
             print("\n📋 Operations performed:")
-            for op in cleanup_report['operations']:
+            for op in operations:
                 print(f"  ✅ {op}")
         
-        if cleanup_report['errors']:
+        if errors:
             print("\n⚠️  Errors encountered:")
-            for error in cleanup_report['errors']:
+            for error in errors:
                 print(f"  ❌ {error}")
         
         return True
